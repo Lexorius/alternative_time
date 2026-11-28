@@ -5,7 +5,8 @@ import re
 
 from conftest import REPO_ROOT
 
-README = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+# The file is tracked as readme.md; Windows does not care about the case, Linux does.
+README = next(p for p in REPO_ROOT.iterdir() if p.name.lower() == "readme.md").read_text(encoding="utf-8")
 
 
 def _english(value, default: str = "") -> str:
