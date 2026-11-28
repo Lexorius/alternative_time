@@ -5,29 +5,19 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 die Versionsnummerierung folgt grob [Semantic Versioning](https://semver.org/lang/de/)
 mit optionaler vierter Build-Komponente.
 
-## [2.8.0-beta.2] — 2026-11-28
+## [2.8.0] — 2026-11-28
 
-Vorabversion zum Testen: eine Dashboard-Karte für das Sonnensystem — drehen,
-zoomen, beliebiges Datum.
-
-### Behoben seit beta.1 (nach dem ersten Blick in ein echtes Dashboard)
-- **Knöpfe und Felder waren in manchen Themes unsichtbar**: Rahmen und
-  Trennlinien hingen an `--divider-color`, das Themes auf `transparent`
-  setzen dürfen. Sie leiten sich jetzt aus der Textfarbe ab.
-- **Das Mausrad zoomte die Karte, statt das Dashboard zu scrollen**, sobald
-  der Zeiger über ihr lag; auf dem Handy ließ sich über der Karte nicht
-  wischen. Jetzt scrollt beides die Seite, bis man ins Bild klickt oder
-  tippt; verlässt die Maus das Bild, gehört das Rad wieder der Seite.
-- **Der Bedienhinweis lag über der Grafik** und steht jetzt darunter.
-- Namen am rechten Bildrand werden nicht mehr abgeschnitten, sondern links
-  vom Punkt gezeichnet; auf schmalen Karten ist das Bild niedriger.
+Eine Dashboard-Karte für das Sonnensystem: drehen, zoomen, beliebiges Datum.
+In einem echten Dashboard erprobt (zwei Vorabversionen gingen voraus).
 
 ### Hinzugefügt
 - **Sonnensystem-Karte** (`type: custom:alternative-time-solar-system-card`).
   Sie wird mit der Integration ausgeliefert und meldet sich selbst an — kein
   zweiter HACS-Eintrag, keine Ressource von Hand.
-  - **Drehen und Zoomen**: ziehen dreht und kippt, Mausrad, zwei Finger oder
-    die Knöpfe zoomen, Doppelklick zentriert auf ein Objekt.
+  - **Drehen und Zoomen**: nach einem Klick oder Tipp ins Bild dreht und
+    kippt Ziehen, Mausrad oder zwei Finger zoomen, Doppelklick zentriert auf
+    ein Objekt. Vorher scrollen Mausrad und Wischen das Dashboard wie
+    gewohnt; die Zoom-Knöpfe gehen immer.
   - **Beliebiges Datum von 3000 v. Chr. bis 3000 n. Chr.**, zum Beispiel der
     1.1.1125, dazu ein Zeitraffer. Daten vor dem 15.10.1582 gelten als
     julianischer Kalender, Jahr 0 ist 1 v. Chr.
@@ -62,6 +52,9 @@ zoomen, beliebiges Datum.
   Kartenauswahl.
 - Die Karte spricht Deutsch und Englisch, andere Sprachen sehen Englisch.
 - Die bisherige SVG/PNG-Karte des Sonnensystem-Sensors bleibt unverändert.
+- Rahmen und Trennlinien der Karte leiten sich aus der Textfarbe ab, nicht
+  aus `--divider-color`: manche Themes setzen diese Farbe auf durchsichtig
+  (in beta.1 waren Knöpfe und Felder dort unsichtbar).
 - Monde und Asteroiden sind Näherungen: Triton (Bahnebene bis 19°), Bennu
   (5,6°), Miranda, Titan, Japetus und Mimas (3–5°) weichen am stärksten ab.
 

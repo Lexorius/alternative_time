@@ -7,7 +7,7 @@
 [![GitHub Release](https://img.shields.io/github/release/Lexorius/alternative_time.svg)](https://github.com/Lexorius/alternative_time/releases)
 [![GitHub Activity](https://img.shields.io/github/commit-activity/y/Lexorius/alternative_time.svg)](https://github.com/Lexorius/alternative_time/commits/main)
 [![License](https://img.shields.io/github/license/Lexorius/alternative_time.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.7.0-blue)](https://github.com/Lexorius/alternative_time)
+[![Version](https://img.shields.io/badge/version-2.8.0-blue)](https://github.com/Lexorius/alternative_time)
 
 A comprehensive Home Assistant integration providing **45 alternative time systems** from science, science fiction, fantasy, history, religion, and various cultures.
 
@@ -443,11 +443,11 @@ Shared maths lives in `astro.py` (Julian Dates, real new and full moons, Sun and
 
 ## 📈 Version History
 
-### v2.8.0-beta.2 (pre-release)
+### v2.8.0 (Current)
 - 🪐 **Solar System card**: a dashboard card that ships with the integration. Rotate and zoom, pick any date from 3000 BC to 3000 AD, switch planets, dwarf planets, asteroids and moons on and off, open a planet's moon system. Computed in the browser — no entity, nothing in the recorder.
 - 📚 Orbit data from NASA JPL (planets: *Approximate Positions of the Planets*; small bodies and moons fitted to JPL Horizons); the card names its sources and each object's accuracy. `tests_js/` checks the maths against 478 JPL positions in CI.
 
-### v2.7.0 (Current)
+### v2.7.0
 - 🐛 **Wrong values fixed in a dozen calendars**: Swatch (one hour off all summer), Julian Date (half a day low), Mars Sol Date and season, Darian (year 85 instead of 221), Islamic weekday, Thai zodiac, lunar illumination, Solar System visibility and retrograde, and real moon maths for Hindu Panchang, the Japanese lunar calendar, Thai holy days and the sexagenary year.
 - 🐛 **Seven calendars ignored all their options** (`stardate`, `discworld`, `eve`, `islamic`, `rivendell`, `shire`, `tamriel`); the Warcraft calendar crashed on 52 days a year; *Migrate entity IDs* crashed whenever there was something to migrate.
 - 🕒 25 calendars used the operating-system clock (UTC in a container); they now use Home Assistant's time zone.
