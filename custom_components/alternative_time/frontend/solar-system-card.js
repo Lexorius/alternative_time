@@ -49,14 +49,14 @@ const STRINGS = {
     speeds: ["Off", "1 hour per second", "1 day per second", "1 month per second", "1 year per second", "10 years per second"],
     objects: "Objects", planets: "Planets", dwarfs: "Dwarf planets", asteroids: "Asteroids", moons: "Moons",
     zoomIn: "Zoom in", zoomOut: "Zoom out", reset: "Reset view", julian: "Julian calendar", bc: "BC",
-    hint: "Drag to rotate · wheel or pinch to zoom · double-click to centre",
+    hint: "Click or tap the picture, then: drag to rotate · wheel or two fingers to zoom · double-click to centre",
     invalidDate: "That date does not exist. Year {min} to {max}.",
     months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
     fromSun: "from the Sun", fromEarth: "from Earth", from: "from {name}", longitude: "ecliptic longitude",
     period: "one orbit in {days} days", au: "au", km: "km", sun: "Sun", canvas: "Solar system, drag to rotate",
     accuracy: "accurate to about {err}°", checked: "checked against NASA JPL for {from} to {to}",
     unverified: "outside the checked years {from} to {to}: position is an estimate",
-    candidate: "dwarf planet candidate", notToScale: "Sizes are not to scale.",
+    candidate: "dwarf planet candidate",
     sourcesTitle: "Orbit data: NASA/JPL — sources and accuracy",
     sourcePlanets: "Planets: NASA JPL, “Approximate Positions of the Planets” (E. M. Standish, J. G. Williams), table 2a/2b, valid 3000 BC to 3000 AD.",
     sourceSmall: "Dwarf planets and asteroids: orbits fitted to NASA JPL Horizons. Each object lists the years it was checked for and its largest error; outside those years it is drawn hollow, because the position is only an estimate.",
@@ -71,14 +71,14 @@ const STRINGS = {
     speeds: ["Aus", "1 Stunde pro Sekunde", "1 Tag pro Sekunde", "1 Monat pro Sekunde", "1 Jahr pro Sekunde", "10 Jahre pro Sekunde"],
     objects: "Objekte", planets: "Planeten", dwarfs: "Zwergplaneten", asteroids: "Asteroiden", moons: "Monde",
     zoomIn: "Vergrößern", zoomOut: "Verkleinern", reset: "Ansicht zurücksetzen", julian: "julianischer Kalender", bc: "v. Chr.",
-    hint: "Ziehen dreht · Mausrad oder zwei Finger zoomen · Doppelklick zentriert",
+    hint: "Bild anklicken oder antippen, dann: Ziehen dreht · Mausrad oder zwei Finger zoomen · Doppelklick zentriert",
     invalidDate: "Dieses Datum gibt es nicht. Jahr {min} bis {max}.",
     months: ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
     fromSun: "von der Sonne", fromEarth: "von der Erde", from: "von {name}", longitude: "ekliptikale Länge",
     period: "ein Umlauf in {days} Tagen", au: "AE", km: "km", sun: "Sonne", canvas: "Sonnensystem, zum Drehen ziehen",
     accuracy: "auf etwa {err}° genau", checked: "geprüft gegen NASA JPL für {from} bis {to}",
     unverified: "außerhalb der geprüften Jahre {from} bis {to}: Position ist geschätzt",
-    candidate: "Zwergplaneten-Kandidat", notToScale: "Größen sind nicht maßstäblich.",
+    candidate: "Zwergplaneten-Kandidat",
     sourcesTitle: "Bahndaten: NASA/JPL — Quellen und Genauigkeit",
     sourcePlanets: "Planeten: NASA JPL, „Approximate Positions of the Planets“ (E. M. Standish, J. G. Williams), Tabelle 2a/2b, gültig 3000 v. Chr. bis 3000 n. Chr.",
     sourceSmall: "Zwergplaneten und Asteroiden: Bahnen an NASA JPL Horizons angepasst. Bei jedem Objekt stehen die geprüften Jahre und der größte Fehler; außerhalb dieser Jahre wird es hohl gezeichnet, weil die Position nur geschätzt ist.",
@@ -88,38 +88,47 @@ const STRINGS = {
 };
 
 const STYLE = `
-  :host { display: block; }
+  /* Lines and control outlines are derived from the text colour. Themes may set
+     --divider-color to transparent, and then nothing would look like a button. */
+  :host { display: block; --at-line: rgba(127, 127, 127, 0.25); --at-outline: rgba(127, 127, 127, 0.55);
+          --at-fill: rgba(127, 127, 127, 0.12); }
+  @supports (color: color-mix(in srgb, red 50%, blue)) {
+    :host { --at-line: color-mix(in srgb, var(--primary-text-color) 14%, transparent);
+            --at-outline: color-mix(in srgb, var(--primary-text-color) 34%, transparent);
+            --at-fill: color-mix(in srgb, var(--primary-text-color) 8%, transparent); }
+  }
   ha-card { display: block; overflow: hidden; }
   .title { padding: 12px 16px 0; font-size: 1.15em; font-weight: 500; color: var(--primary-text-color); }
   .stage { position: relative; }
-  canvas { display: block; width: 100%; touch-action: none; cursor: grab; outline: none; }
-  canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--primary-color); }
-  .hud, .hint { position: absolute; left: 12px; font-size: 12px; color: var(--secondary-text-color); pointer-events: none; }
-  .hud { top: 8px; }
+  /* Until the card is clicked or tapped, a swipe or the wheel scrolls the page. */
+  canvas { display: block; width: 100%; touch-action: pan-y; cursor: grab; outline: none; }
+  canvas.armed { touch-action: none; box-shadow: inset 0 0 0 2px var(--at-outline); }
+  .hud { position: absolute; left: 16px; top: 10px; font-size: 12px; color: var(--secondary-text-color); pointer-events: none; }
   .hud b { display: block; font-size: 14px; font-weight: 500; color: var(--primary-text-color); }
-  .hint { bottom: 6px; right: 12px; }
-  .bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 8px 12px;
-         font-size: 13px; color: var(--secondary-text-color); border-top: 1px solid var(--divider-color); }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; padding: 10px 16px;
+         font-size: 13px; color: var(--secondary-text-color); border-top: 1px solid var(--at-line); }
   .bar label { display: inline-flex; align-items: center; gap: 6px; }
-  select, input, button { font: inherit; color: var(--primary-text-color); background: transparent;
-         border: 1px solid var(--divider-color); border-radius: 8px; padding: 0 8px; height: 32px; box-sizing: border-box; }
+  select, input, button { font: inherit; color: var(--primary-text-color); background: var(--at-fill);
+         border: 1px solid var(--at-outline); border-radius: 8px; padding: 0 8px; height: 32px; box-sizing: border-box;
+         max-width: 100%; }
   select option { color: #000; background: #fff; }
   button { cursor: pointer; min-width: 32px; }
+  button:hover, select:hover, input:hover { border-color: var(--primary-text-color); }
   button[aria-pressed="true"] { border-color: var(--primary-color); color: var(--primary-color); }
   input.d { width: 3.6em; } input.y { width: 5.4em; }
   .error { flex-basis: 100%; color: var(--error-color, #db4437); }
   .panel { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 4px 12px;
-           padding: 8px 12px 12px; font-size: 13px; border-top: 1px solid var(--divider-color); color: var(--primary-text-color); }
+           padding: 8px 16px 12px; font-size: 13px; border-top: 1px solid var(--at-line); color: var(--primary-text-color); }
   .panel[hidden], .error[hidden], .bar label[hidden] { display: none; }
   .group { grid-column: 1 / -1; margin-top: 6px; font-weight: 500; }
   .group button { height: 26px; font-weight: 500; }
   .item { display: flex; align-items: center; gap: 6px; cursor: pointer; }
   .item input { height: auto; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; border: 1px solid var(--divider-color); }
-  .info { padding: 8px 12px; font-size: 13px; min-height: 1.4em; color: var(--primary-text-color);
-          border-top: 1px solid var(--divider-color); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; border: 1px solid var(--at-outline); }
+  .info { padding: 8px 16px; font-size: 13px; min-height: 1.4em; color: var(--primary-text-color);
+          border-top: 1px solid var(--at-line); }
   .info span { color: var(--secondary-text-color); }
-  details { padding: 8px 12px 10px; font-size: 12px; color: var(--secondary-text-color); border-top: 1px solid var(--divider-color); }
+  details { padding: 8px 16px 14px; font-size: 12px; color: var(--secondary-text-color); border-top: 1px solid var(--at-line); }
   summary { cursor: pointer; }
   details p { margin: 6px 0 0; }
   a { color: var(--primary-color); }
@@ -255,6 +264,7 @@ class AlternativeTimeSolarSystemCard extends HTMLElement {
     const t = (key) => escapeHtml(this._t(key));
     const name = (body) => escapeHtml(nameOf(body, this._language));
     const height = Math.max(200, Number(this._config.height) || 420);
+    this._fixedHeight = Boolean(Number(this._config.height));
     const views = ["sun", ...BODIES.filter((b) => moonsOf(b.id).length).map((b) => b.id)];
     const viewOptions = views.map((id) => {
       const label = id === "sun" ? this._t("system") : fill(this._t("moonsOf"), { name: nameOf(bodyById(id), this._language) });
@@ -287,7 +297,6 @@ class AlternativeTimeSolarSystemCard extends HTMLElement {
         <div class="stage">
           <canvas tabindex="0" role="img" aria-label="${t("canvas")}" style="height:${height}px"></canvas>
           <div class="hud"><b id="when"></b><span id="what"></span></div>
-          <div class="hint">${t("hint")}</div>
         </div>
         <div class="bar">
           <button type="button" id="out" aria-label="${t("zoomOut")}" title="${t("zoomOut")}">−</button>
@@ -457,7 +466,17 @@ class AlternativeTimeSolarSystemCard extends HTMLElement {
     let pinch = null;
     let lastTap = { time: 0, id: null };
 
+    // "Armed" = the user clicked or tapped the picture. Only then the wheel zooms
+    // and a vertical swipe tilts; before that both scroll the dashboard as usual.
+    const arm = (on) => canvas.classList.toggle("armed", on);
+    canvas.addEventListener("blur", () => arm(false));
+    canvas.addEventListener("pointerleave", (event) => {
+      if (event.pointerType === "mouse" && !this._pointers.size) arm(false);
+    });
+
     canvas.addEventListener("pointerdown", (event) => {
+      arm(true);
+      canvas.focus({ preventScroll: true });
       canvas.setPointerCapture(event.pointerId);
       this._pointers.set(event.pointerId, [event.clientX, event.clientY]);
       moved = 0;
@@ -505,6 +524,7 @@ class AlternativeTimeSolarSystemCard extends HTMLElement {
     canvas.addEventListener("pointerup", release);
     canvas.addEventListener("pointercancel", release);
     canvas.addEventListener("wheel", (event) => {
+      if (!canvas.classList.contains("armed")) return;
       if (this._zoom(Math.exp(-event.deltaY * 0.0015))) event.preventDefault();
     }, { passive: false });
     canvas.addEventListener("keydown", (event) => {
@@ -642,8 +662,15 @@ class AlternativeTimeSolarSystemCard extends HTMLElement {
     const canvas = this._canvas;
     const ctx = this._ctx;
     const width = canvas.clientWidth;
+    if (!width) return;
+    if (!this._fixedHeight) {
+      // A narrow card (phone, sidebar column) gets a lower picture: the system
+      // is drawn at a slant and needs less height than width.
+      const wanted = `${Math.round(Math.min(420, Math.max(240, width * 0.85)))}px`;
+      if (canvas.style.height !== wanted) canvas.style.height = wanted;
+    }
     const height = canvas.clientHeight;
-    if (!width || !height) return;
+    if (!height) return;
     const ratio = window.devicePixelRatio || 1;
     if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
       canvas.width = Math.round(width * ratio);
@@ -756,6 +783,8 @@ class AlternativeTimeSolarSystemCard extends HTMLElement {
     for (const item of ordered) {
       const label = nameOf(item.body, this._language);
       const box = { x: item.q[0] + item.r + 5, y: item.q[1] - 7, w: ctx.measureText(label).width, h: 14 };
+      // near the right edge the name goes to the left of the dot instead of being cut off
+      if (box.x + box.w > width - 4 && item.q[0] - item.r - 5 - box.w > 0) box.x = item.q[0] - item.r - 5 - box.w;
       if (box.x > width || box.x + box.w < 0 || box.y > height || box.y + box.h < 0) continue;
       if (boxes.some((o) => box.x < o.x + o.w + 2 && o.x < box.x + box.w + 2 && box.y < o.y + o.h && o.y < box.y + box.h)) continue;
       boxes.push(box);
@@ -773,7 +802,7 @@ class AlternativeTimeSolarSystemCard extends HTMLElement {
   _infoHtml(jd) {
     const s = this._state;
     const body = s.selected && bodyById(s.selected);
-    if (!body) return `<span>${escapeHtml(this._t("notToScale"))}</span>`;
+    if (!body) return `<span>${escapeHtml(this._t("hint"))}</span>`;
     const parts = [];
     if (body.kind === "moon") {
       const parent = bodyById(body.parent);
