@@ -5,10 +5,22 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 die Versionsnummerierung folgt grob [Semantic Versioning](https://semver.org/lang/de/)
 mit optionaler vierter Build-Komponente.
 
-## [2.8.0-beta.1] — 2026-11-28
+## [2.8.0-beta.2] — 2026-11-28
 
 Vorabversion zum Testen: eine Dashboard-Karte für das Sonnensystem — drehen,
-zoomen, beliebiges Datum. In einem echten Dashboard noch nicht erprobt.
+zoomen, beliebiges Datum.
+
+### Behoben seit beta.1 (nach dem ersten Blick in ein echtes Dashboard)
+- **Knöpfe und Felder waren in manchen Themes unsichtbar**: Rahmen und
+  Trennlinien hingen an `--divider-color`, das Themes auf `transparent`
+  setzen dürfen. Sie leiten sich jetzt aus der Textfarbe ab.
+- **Das Mausrad zoomte die Karte, statt das Dashboard zu scrollen**, sobald
+  der Zeiger über ihr lag; auf dem Handy ließ sich über der Karte nicht
+  wischen. Jetzt scrollt beides die Seite, bis man ins Bild klickt oder
+  tippt; verlässt die Maus das Bild, gehört das Rad wieder der Seite.
+- **Der Bedienhinweis lag über der Grafik** und steht jetzt darunter.
+- Namen am rechten Bildrand werden nicht mehr abgeschnitten, sondern links
+  vom Punkt gezeichnet; auf schmalen Karten ist das Bild niedriger.
 
 ### Hinzugefügt
 - **Sonnensystem-Karte** (`type: custom:alternative-time-solar-system-card`).

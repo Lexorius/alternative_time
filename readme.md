@@ -132,7 +132,7 @@ A dashboard card that ships with the integration — no second HACS entry, no re
 type: custom:alternative-time-solar-system-card
 ```
 
-- **Rotate and zoom**: drag to turn and tilt, mouse wheel, pinch or the buttons to zoom, double-click an object to centre on it.
+- **Rotate and zoom**: click or tap the picture first, then drag to turn and tilt, use the mouse wheel or two fingers to zoom, and double-click an object to centre on it. Until you click, the wheel and swipes scroll the dashboard as usual. The zoom buttons always work.
 - **Any date from 3000 BC to 3000 AD**: type a day, month and year (for example 1 January 1125), or run the time-lapse. Dates before 15 October 1582 are read as Julian calendar dates; year 0 is 1 BC.
 - **Objects you can switch on and off**: the eight planets, nine dwarf planets and candidates (Ceres, Pluto, Haumea, Makemake, Eris, Gonggong, Quaoar, Sedna, Orcus), thirteen asteroids (Vesta, Pallas, Juno, Hygiea, Psyche, Eros, Ida, Gaspra, Chiron, Itokawa, Bennu, Ryugu, Apophis) and twenty-one moons.
 - **Moon systems**: double-click a planet (or pick it under *View*) to see its moons to scale — Earth, Mars, Jupiter, Saturn with its rings, Uranus, Neptune and Pluto.
@@ -443,7 +443,7 @@ Shared maths lives in `astro.py` (Julian Dates, real new and full moons, Sun and
 
 ## 📈 Version History
 
-### v2.8.0-beta.1 (pre-release)
+### v2.8.0-beta.2 (pre-release)
 - 🪐 **Solar System card**: a dashboard card that ships with the integration. Rotate and zoom, pick any date from 3000 BC to 3000 AD, switch planets, dwarf planets, asteroids and moons on and off, open a planet's moon system. Computed in the browser — no entity, nothing in the recorder.
 - 📚 Orbit data from NASA JPL (planets: *Approximate Positions of the Planets*; small bodies and moons fitted to JPL Horizons); the card names its sources and each object's accuracy. `tests_js/` checks the maths against 478 JPL positions in CI.
 
