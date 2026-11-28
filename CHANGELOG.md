@@ -5,6 +5,54 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 die Versionsnummerierung folgt grob [Semantic Versioning](https://semver.org/lang/de/)
 mit optionaler vierter Build-Komponente.
 
+## [2.8.0-beta.1] — 2026-11-28
+
+Vorabversion zum Testen: eine Dashboard-Karte für das Sonnensystem — drehen,
+zoomen, beliebiges Datum. In einem echten Dashboard noch nicht erprobt.
+
+### Hinzugefügt
+- **Sonnensystem-Karte** (`type: custom:alternative-time-solar-system-card`).
+  Sie wird mit der Integration ausgeliefert und meldet sich selbst an — kein
+  zweiter HACS-Eintrag, keine Ressource von Hand.
+  - **Drehen und Zoomen**: ziehen dreht und kippt, Mausrad, zwei Finger oder
+    die Knöpfe zoomen, Doppelklick zentriert auf ein Objekt.
+  - **Beliebiges Datum von 3000 v. Chr. bis 3000 n. Chr.**, zum Beispiel der
+    1.1.1125, dazu ein Zeitraffer. Daten vor dem 15.10.1582 gelten als
+    julianischer Kalender, Jahr 0 ist 1 v. Chr.
+  - **Auswählbare Objekte**: 8 Planeten, 9 Zwergplaneten und Kandidaten,
+    13 Asteroiden und 21 Monde. Die Mondsysteme von Erde, Mars, Jupiter,
+    Saturn (mit Ringen), Uranus, Neptun und Pluto sind maßstäblich.
+  - **Nichts im Recorder**: die Karte rechnet im Browser, legt keine Entity
+    an und schreibt keinen State.
+  - **Quellen stehen in der Karte**: Planeten nach NASA JPL, „Approximate
+    Positions of the Planets" (Standish und Williams, Tabelle 2a/2b,
+    unverändert übernommen); Zwergplaneten, Asteroiden und Monde an NASA JPL
+    Horizons angepasst; Erdmond nach Meeus, „Astronomical Algorithms".
+  - **Ehrliche Genauigkeit**: jedes Objekt nennt die Jahre, für die es gegen
+    das JPL geprüft ist, und seinen größten Fehler. Außerhalb dieser Jahre
+    wird es hohl mit gestrichelter Bahn gezeichnet, weil die Position dann
+    nur hochgerechnet ist (Horizons kennt Asteroiden erst ab 1600).
+- `scripts/build_solar_system_data.py`: holt die Bahndaten beim JPL, passt
+  die Bahnen an und schreibt die Prüfwerte. Die Tabelle der Planeten wird
+  dabei nicht abgetippt, sondern aus der JPL-Seite gelesen.
+- `tests_js/`: vergleicht die Rechnung der Karte mit 478 Positionen aus JPL
+  Horizons (neuer CI-Job, der auch Releases absichert). Gemessen: Planeten
+  höchstens 0,33° daneben (innere Planeten 0,04°), Erdmond 0,06°, die meisten
+  Kleinkörper und Monde unter 1° bis 2°.
+- `tests_ha/`: die Karte wird in einem echten Home Assistant genau einmal
+  angemeldet und ausgeliefert; ohne Web-Oberfläche laufen die Sensoren weiter.
+
+### Geändert
+- `manifest.json`: `after_dependencies: [frontend, http]` für die Karte.
+
+### Hinweis
+- Nach dem Update den Browser einmal neu laden, dann steht die Karte in der
+  Kartenauswahl.
+- Die Karte spricht Deutsch und Englisch, andere Sprachen sehen Englisch.
+- Die bisherige SVG/PNG-Karte des Sonnensystem-Sensors bleibt unverändert.
+- Monde und Asteroiden sind Näherungen: Triton (Bahnebene bis 19°), Bennu
+  (5,6°), Miranda, Titan, Japetus und Mimas (3–5°) weichen am stärksten ab.
+
 ## [2.7.0] — 2026-11-15
 
 Ergebnis eines vollständigen Audits in zwei Durchläufen: falsche Werte in
