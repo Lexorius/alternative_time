@@ -5,6 +5,17 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 die Versionsnummerierung folgt grob [Semantic Versioning](https://semver.org/lang/de/)
 mit optionaler vierter Build-Komponente.
 
+## [Unreleased]
+
+### Dokumentation
+- README neu aufgebaut: Kurzbeschreibung mit den Begriffen, nach denen man
+  sucht, alle Funktionen auf einen Blick, eine vollständige Tabelle aller
+  45 Zeitsysteme mit Sensor-ID und Aktualisierungstakt (aus den Kalendern
+  selbst erzeugt), zwei Bilder der Sonnensystem-Karte, dazu Abschnitte zum
+  nachträglichen Ändern der Optionen und zum Hinzufügen der Karte.
+- `tests/test_docs.py`: das README muss jedes Zeitsystem nennen, darf keines
+  nennen, das es nicht gibt, und muss richtig zählen.
+
 ## [2.8.0] — 2026-11-28
 
 Eine Dashboard-Karte für das Sonnensystem: drehen, zoomen, beliebiges Datum.

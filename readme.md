@@ -9,46 +9,126 @@
 [![License](https://img.shields.io/github/license/Lexorius/alternative_time.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-2.8.0-blue)](https://github.com/Lexorius/alternative_time)
 
-A comprehensive Home Assistant integration providing **45 alternative time systems** from science, science fiction, fantasy, history, religion, and various cultures.
+**45 alternative calendars and time systems as Home Assistant sensors — plus an interactive Solar System dashboard card.**
 
-## 🎯 Overview
+A custom integration for [Home Assistant](https://www.home-assistant.io/), installed through [HACS](https://hacs.xyz/). Every time system is a sensor you can put on a dashboard or use in automations and templates: Star Trek stardates, the Maya Long Count, the Islamic, Hindu and Chinese calendars, Mars time, Swatch Internet beats, Unix time and Julian dates, Middle-earth and Discworld, NATO date-time groups and many more. The Solar System card shows planets, dwarf planets, asteroids and moons for any date between 3000 BC and 3000 AD.
 
-- 🌙 **Lunar Time** (Relativistic Moon time based on LTE440 ephemeris)
-- ⭐ **Stellar Distances** (Real-time distances to stars & pulsars with accuracy data)
-- 🪐 **Solar System Tracker** (Real-time planetary positions with visual maps)
-- 🚀 **Science Fiction** (Star Trek, Star Wars, EVE Online, Warhammer 40K)
-- 🧙 **Fantasy Worlds** (Tolkien, Elder Scrolls, Discworld, Warcraft)
-- 🏛️ **Historical Calendars** (Maya, Egyptian, Attic, Roman)
-- 🔴 **Mars Colonization** (Darian Calendar, Mars Time Zones)
-- 🌏 **Cultural Calendars** (Islamic, Thai, Taiwanese, Chinese, Japanese, Hindu, Ethiopian)
-- 💻 **Technical Formats** (Unix, Hexadecimal, Julian Date, Swatch, TAI, UT1)
-- 🎖️ **Military Systems** (NATO DTG in multiple formats)
+[![The Solar System card: planets, dwarf planets and asteroids around the Sun, with date and zoom controls](https://raw.githubusercontent.com/Lexorius/alternative_time/main/docs/solar-system-card.jpg)](#solar-system-card-rotate-zoom-any-date)
 
-## ✨ New in Version 2.5.2.180
+## 🎯 What you get
 
-### 🌙 Lunar Coordinate Time (TCL)
-Actual lunar clock time based on the LTE440 Lunar Time Ephemeris.
+- 🕰️ **45 time systems as sensors** from science, space, history, cultures, religions, the military, science fiction, fantasy and games — see the [full list](#-all-45-time-systems).
+- 🪐 **Solar System card** for your dashboard: rotate and zoom, pick any date from 3000 BC to 3000 AD, switch planets, dwarf planets, asteroids and moons on and off, open a planet's moon system. Orbit data from NASA JPL. [More below](#solar-system-card-rotate-zoom-any-date).
+- 🧭 **Setup wizard**: choose categories and calendars and set each calendar's options. Change them any time under *Configure*; the sensors reload without a restart.
+- 🗄️ **Easy on the recorder**: attributes are never recorded, and every sensor is called `sensor.alternative_time_<id>`, so [one line excludes them all](#excluding-from-recorder--history). The card itself writes nothing.
+- 🌍 **12 languages** for sensor names and the wizard: English, German, Spanish, French, Italian, Dutch, Polish, Portuguese, Russian, Japanese, Chinese and Korean.
+- 📐 **Checked maths**: the calendars are tested against published reference values, the card against positions from NASA JPL Horizons, and the whole integration inside a real Home Assistant core on every change.
+- 📦 **Light**: one Python requirement (`LunarCalendar`), Home Assistant 2024.12 or newer.
 
-| Parameter | Value |
-|-----------|-------|
-| Display | `14:30:45 TCL` (actual Moon time) |
-| Daily Drift | ~56.7 µs/day (Moon clock runs faster) |
-| Accumulated | ~1-2 ms since J2000.0 epoch |
-| Accuracy | <0.15 ns until 2050 |
-| Scientific Basis | JPL DE440, IAU 2024 Resolution II |
+## ✨ New in 2.8.0
 
-**Features:**
-- Shows actual TCL time (what a clock on the Moon would show)
-- Multiple display formats: Time, DateTime, Time+Drift, Drift only
-- Relativistic calculation (general + special relativity)
-- 13 periodic variation terms from orbital mechanics
-- Based on peer-reviewed research (Lu, Yang & Xie, A&A 704, A76, 2025)
+- 🪐 **Solar System card**: a dashboard card that ships with the integration — no second HACS entry, no resource to add by hand. Rotate, zoom, any date, selectable objects, moon systems to scale.
+- 📚 **Sources you can check**: planets from NASA JPL's *Approximate Positions of the Planets*, small bodies and moons fitted to JPL Horizons. The card names its sources and shows each object's accuracy.
 
-**Reference:** [DOI: 10.1051/0004-6361/202557345](https://doi.org/10.1051/0004-6361/202557345)
+Every release is listed in [CHANGELOG.md](CHANGELOG.md) (German) and under [Version History](#-version-history).
+
+## 📋 All 45 time systems
+
+Each one becomes a sensor. Pick the ones you want in the setup wizard; the sensor id is the same on every installation.
+
+**💻 Technical**
+
+| Time system | Sensor | Updates | What it shows |
+|---|---|---|---|
+| Decimal Time | `sensor.alternative_time_decimal` | every second | French Revolutionary time: 10 hours, 100 minutes, 100 seconds per day |
+| Hexadecimal Time | `sensor.alternative_time_hexadecimal` | every 5 s | Day divided into 65536 parts, displayed in hex (e.g. .8000 = noon) |
+| International Atomic Time (TAI) | `sensor.alternative_time_tai` | every second | High-precision atomic time scale. TAI = UTC + 37 seconds (no leap seconds) |
+| Julian Date | `sensor.alternative_time_julian_date` | every second | Continuous day count since January 1, 4713 BCE noon UTC |
+| Sidereal Time | `sensor.alternative_time_sidereal` | every second | Astronomical time based on Earth's rotation relative to distant stars. Includes GMST, GAST, LMST, LAST, and ERA. |
+| Swatch Internet Time | `sensor.alternative_time_swatch` | every second | Internet Time in Beats @000-@999. One day = 1000 beats, no time zones |
+| Universal Time 1 (UT1) | `sensor.alternative_time_ut1` | every second | Earth rotation time based on actual rotation. UT1 = UTC + DUT1 (from IERS) |
+| Unix Timestamp | `sensor.alternative_time_unix` | every second | Seconds since January 1, 1970, 00:00 UTC (e.g. 1735689600) |
+| World Timezones | `sensor.alternative_time_timezone` | every second | Display time in different timezones around the world |
+
+**🚀 Space and astronomy**
+
+| Time system | Sensor | Updates | What it shows |
+|---|---|---|---|
+| Cosmic Speedometer | `sensor.alternative_time_cosmic_speedometer` | every minute | How fast are you really moving? Earth rotation, orbit, solar system, and galaxy speeds! |
+| Darian Calendar (Mars) | `sensor.alternative_time_darian` | hourly | Mars calendar with 24 months and 668 sols per year (e.g. 15 Gemini 217) |
+| ESA Lunar Time | `sensor.alternative_time_lunar_time` | every minute | Lunar Time Coordinated (LTC) for future Moon missions |
+| Lunar Coordinate Time (TCL) | `sensor.alternative_time_lunar_tcl` | every minute | Relativistic lunar timescale for cislunar space operations |
+| Mars Sol Time | `sensor.alternative_time_mars` | every minute | Mars Sol Date (MSD) and local solar time on Mars |
+| Solar System Positions | `sensor.alternative_time_solar_system` | every 5 min | Current positions of planets in the solar system. |
+| Stellar Distances | `sensor.alternative_time_stellar_distances` | hourly | Real-time distances with measurement accuracy (±%) to notable stars and the 6 nearest pulsars. Data: Gaia DR3, VLBI |
+
+**🏛️ Historical**
+
+| Time system | Sensor | Updates | What it shows |
+|---|---|---|---|
+| Attic Calendar | `sensor.alternative_time_attic` | hourly | Ancient Athenian lunisolar calendar with Archon and Olympiad (e.g. 5 ἱσταμένου Hekatombaion) |
+| Egyptian Calendar | `sensor.alternative_time_egyptian` | hourly | Ancient Egyptian civil calendar with 365 days (e.g. Dynasty 1 Year 25, 15 Thoth) |
+| Maya Calendar | `sensor.alternative_time_maya` | hourly | Long Count, Tzolk'in and Haab calendars (e.g. 13.0.12.1.15 / 8 Ahau / 3 Pop) |
+| Old English Calendar | `sensor.alternative_time_old_english` | hourly | Historical English calendar with year starting on Lady Day (March 25), used 1155-1752 |
+| Roman Calendar | `sensor.alternative_time_roman` | hourly | Ancient Roman calendar with Kalends, Nones, and Ides (e.g. AUC 2777, ante diem III Kalendas) |
+
+**🌏 Cultural**
+
+| Time system | Sensor | Updates | What it shows |
+|---|---|---|---|
+| Chinese Lunar Calendar | `sensor.alternative_time_chinese_lunar` | hourly | Traditional Chinese lunar calendar with zodiac animals and festivals |
+| Japanese Era Calendar | `sensor.alternative_time_japanese_era` | hourly | Traditional Japanese calendar system using imperial era names (Reiwa, Heisei, Shōwa, etc.) |
+| Japanese Lunar Calendar | `sensor.alternative_time_japanese_lunar` | hourly | Traditional Japanese lunisolar calendar (Kyūreki) used for festivals and agricultural timing |
+| Minguo Calendar (Taiwan) | `sensor.alternative_time_minguo_taiwan` | hourly | Taiwan/ROC calendar, Year 1 = 1912 CE (founding of Republic of China) |
+| Sexagesimal Cycle | `sensor.alternative_time_sexagesimal` | every minute | Traditional East Asian 60-year cycle calendar (Heavenly Stems & Earthly Branches) |
+| Sri Lankan Buddhist Calendar | `sensor.alternative_time_sri_lanka_buddhist` | hourly | Buddhist Era calendar with Sinhala Poya (full moon) days and Sinhala/Tamil New Year |
+| Thai Buddhist Calendar | `sensor.alternative_time_suriyakati_thai` | hourly | Thai solar calendar with Buddhist Era year (BE = CE + 543) |
+
+**🕌 Religious**
+
+| Time system | Sensor | Updates | What it shows |
+|---|---|---|---|
+| Ge'ez (Ethiopian) Calendar | `sensor.alternative_time_geez` | hourly | Traditional Ethiopian calendar with 13 months, used in Ethiopia and Eritrea |
+| Hindu Calendar (Panchānga) | `sensor.alternative_time_hindu_panchang` | hourly | Traditional Hindu lunisolar calendar with Tithi, Nakshatra, Yoga, Karana, and festivals |
+| Islamic (Hijri) Calendar | `sensor.alternative_time_islamic` | hourly | Lunar Islamic calendar with 12 months and 30-year leap cycle (tabular method) |
+
+**🎖️ Military**
+
+| Time system | Sensor | Updates | What it shows |
+|---|---|---|---|
+| German Rescue DTG | `sensor.alternative_time_german_rescue_dtg` | every second | German emergency services date-time group format |
+| NATO Date Time Group | `sensor.alternative_time_dtg` | every second | Military Date Time Group format with timezone designation |
+
+**🛸 Science fiction**
+
+| Time system | Sensor | Updates | What it shows |
+|---|---|---|---|
+| EVE Online Time | `sensor.alternative_time_eve` | every second | New Eden Standard Time (NEST) from EVE Online universe with YC calendar |
+| Mass Effect – Galactic Standard | `sensor.alternative_time_mass_effect` | every second | Shows Galactic Standard Time (GST 20:100:100; 1 GST s = 0.5 s) and optional Galactic Standard Year (GSY) counter. |
+| Star Trek Stardate | `sensor.alternative_time_stardate` | every 10 s | Star Trek stardate system from various series (TNG, TOS, Discovery) |
+| Star Wars Galactic Calendar | `sensor.alternative_time_star_wars` | hourly | Galactic Standard Calendar with 368-day years (e.g. 35:3:8 ABY) |
+| Warhammer 40,000 - Imperial Date (Old Style) | `sensor.alternative_time_warhammer40k_imperial` | every 5 min | Formats current Terran time into the Imperial Dating System (C.FFF.YYY.M##). |
+
+**🧙 Fantasy**
+
+| Time system | Sensor | Updates | What it shows |
+|---|---|---|---|
+| D&D Harptos Calendar | `sensor.alternative_time_harptos` | hourly | Forgotten Realms calendar: 12×30 days with festivals, tendays as weeks |
+| Discworld Calendar | `sensor.alternative_time_discworld` | hourly | Terry Pratchett's Discworld calendar with 8-day weeks, guild influences, and Death appearances |
+| Rivendell Calendar (LOTR) | `sensor.alternative_time_rivendell` | hourly | Elven calendar from Middle-earth with 6 seasons and yén cycles |
+| Shire Calendar (LOTR) | `sensor.alternative_time_shire` | hourly | Hobbit calendar from Lord of the Rings with seven meals and special days |
+| Tamriel Calendar (Elder Scrolls) | `sensor.alternative_time_tamriel` | hourly | Elder Scrolls calendar with two moons, birthsigns, and Daedric summoning days |
+
+**🎮 Gaming**
+
+| Time system | Sensor | Updates | What it shows |
+|---|---|---|---|
+| Trackmania Events | `sensor.alternative_time_trackmania` | every minute | Shows next start times for Cup of the Day (03:00 / 11:00 / 19:00 CE(S)T), Weekly Shorts (Sun 18:00), and Bonk Cup (Thu 20:00). |
+| World of Warcraft Calendar | `sensor.alternative_time_warcraft` | hourly | Azeroth calendar with seasonal events and moon phases |
 
 ---
 
-## 🌟 Available Time Systems
+## 🌟 Time systems in detail
 
 ### 🌙 Lunar Time
 
@@ -65,6 +145,16 @@ Actual lunar clock time based on the LTE440 Lunar Time Ephemeris.
   - Scientific reference: Lu, Yang & Xie (2025), A&A 704, A76
 - **Display options**: TCL Time, TCL DateTime, TCL+Drift, Daily Drift (µs), Accumulated (ms)
 - **Update**: Every 60 seconds
+
+| Parameter | Value |
+|-----------|-------|
+| Display | `14:30:45 TCL` (actual Moon time) |
+| Daily drift | ~56.7 µs/day (a clock on the Moon runs faster) |
+| Accumulated | ~1-2 ms since the J2000.0 epoch |
+| Accuracy | <0.15 ns until 2050 |
+| Scientific basis | JPL DE440, IAU 2024 Resolution II, 13 periodic terms from orbital mechanics |
+
+Reference: Lu, Yang & Xie, A&A 704, A76 (2025), [DOI 10.1051/0004-6361/202557345](https://doi.org/10.1051/0004-6361/202557345)
 
 #### **ESA Lunar Time (LTC)**
 - **ID**: `lunar_time`
@@ -136,6 +226,9 @@ type: custom:alternative-time-solar-system-card
 - **Any date from 3000 BC to 3000 AD**: type a day, month and year (for example 1 January 1125), or run the time-lapse. Dates before 15 October 1582 are read as Julian calendar dates; year 0 is 1 BC.
 - **Objects you can switch on and off**: the eight planets, nine dwarf planets and candidates (Ceres, Pluto, Haumea, Makemake, Eris, Gonggong, Quaoar, Sedna, Orcus), thirteen asteroids (Vesta, Pallas, Juno, Hygiea, Psyche, Eros, Ida, Gaspra, Chiron, Itokawa, Bennu, Ryugu, Apophis) and twenty-one moons.
 - **Moon systems**: double-click a planet (or pick it under *View*) to see its moons to scale — Earth, Mars, Jupiter, Saturn with its rings, Uranus, Neptune and Pluto.
+
+  ![The moons of Saturn in the Solar System card, with Titan selected](https://raw.githubusercontent.com/Lexorius/alternative_time/main/docs/solar-system-card-moons.jpg)
+
 - **No recorder traffic**: everything is computed in the browser. The card creates no entity and writes no state.
 
 Optional settings:
@@ -329,6 +422,7 @@ The card speaks English and German; other languages fall back to English.
 5. Click "Add"
 6. Search for "Alternative Time Systems" and install
 7. Restart Home Assistant
+8. Add the integration under **Settings** → **Devices & Services** (see *Configuration* below)
 
 ### Manual Installation
 
@@ -340,7 +434,7 @@ The card speaks English and German; other languages fall back to English.
 
 ## ⚙️ Configuration
 
-### Via User Interface (Config Flow 2.5)
+### Setting up the sensors
 
 1. Go to **Settings** → **Devices & Services**
 2. Click **Add Integration**
@@ -349,7 +443,27 @@ The card speaks English and German; other languages fall back to English.
    - **Step 1**: Name your instance
    - **Step 2**: Select categories (Technical, Historical, Cultural, Space, etc.)
    - **Step 3**: Choose calendars from each category
-   - **Step 4**: Configure calendar-specific options
+   - **Step 4**: Configure calendar-specific options (time zone, display format, language of month names, …)
+   - **Step 5**: Confirm the notice
+
+You can add the integration more than once, for example with different options for the same calendar.
+
+### Changing options later
+
+Open **Settings** → **Devices & Services** → **Alternative Time Systems** → **Configure**:
+
+- **Configure a calendar** shows the same option fields as the wizard. The sensors reload at once; no restart.
+- **Migrate entity IDs to sensor.alternative_time_\*** renames sensors created by older versions (see [below](#excluding-from-recorder--history)).
+
+### Adding the Solar System card
+
+Edit a dashboard → **Add card** → search for *Solar System*, or add a manual card:
+
+```yaml
+type: custom:alternative-time-solar-system-card
+```
+
+If the card is not offered right after installing or updating, reload the browser once. Options, sources and accuracy: [Solar System card](#solar-system-card-rotate-zoom-any-date).
 
 ### Excluding from Recorder / History
 
@@ -416,23 +530,39 @@ CI runs all three suites in `python-checks.yml`; `release.yml` only builds a rel
 Shared maths lives in `astro.py` (Julian Dates, real new and full moons, Sun and Moon longitude, the lunisolar calendar, Mars Sol Date and season); calendars import it instead of carrying their own copies.
 
 ### Supported Languages
-🇬🇧 English (en) | 🇩🇪 Deutsch (de) | 🇪🇸 Español (es) | 🇫🇷 Français (fr) | 🇮🇹 Italiano (it) | 🇳🇱 Nederlands (nl) | 🇵🇱 Polski (pl) | 🇵🇹 Português (pt) | 🇷🇺 Русский (ru) | 🇯🇵 日本語 (ja) | 🇨🇳 中文 (zh) | 🇰🇷 한국어 (ko)
+🇬🇧 English (en) | 🇩🇪 Deutsch (de) | 🇪🇸 Español (es) | 🇫🇷 Français (fr) | 🇮🇹 Italiano (it) | 🇳🇱 Nederlands (nl) | 🇵🇱 Polski (pl) | 🇵🇹 Português (pt) | 🇷🇺 Русский (ru) | 🇯🇵 日本語 (ja) | 🇨🇳 中文 (zh-Hans) | 🇰🇷 한국어 (ko)
 
 ### Categories
-- **space**: Lunar TCL, ESA Lunar Time, Solar System, Stellar Distances, Mars calendars
-- **technical**: Unix, Swatch, Hexadecimal, Decimal, TAI, UT1
-- **historical**: Egyptian, Maya, Roman, Attic
-- **cultural**: Thai, Taiwan, Chinese, Japanese, Ethiopian
-- **religious**: Islamic, Hindu Panchang, Ge'ez (Ethiopian)
-- **fantasy**: Middle-earth, Tamriel, Discworld
-- **scifi**: Star Trek, Star Wars, EVE, Warhammer
+The setup wizard groups the calendars like this:
+
+- **technical**: Decimal Time, Hexadecimal Time, International Atomic Time (TAI), Julian Date, Sidereal Time, Swatch Internet Time, Universal Time 1 (UT1), Unix Timestamp, World Timezones
+- **space**: Cosmic Speedometer, Darian Calendar (Mars), ESA Lunar Time, Lunar Coordinate Time (TCL), Mars Sol Time, Solar System Positions, Stellar Distances
+- **historical**: Attic Calendar, Egyptian Calendar, Maya Calendar, Old English Calendar, Roman Calendar
+- **cultural**: Chinese Lunar Calendar, Japanese Era Calendar, Japanese Lunar Calendar, Minguo Calendar (Taiwan), Sexagesimal Cycle, Sri Lankan Buddhist Calendar, Thai Buddhist Calendar
+- **religious**: Ge'ez (Ethiopian) Calendar, Hindu Calendar (Panchānga), Islamic (Hijri) Calendar
+- **military**: German Rescue DTG, NATO Date Time Group
+- **scifi**: EVE Online Time, Mass Effect – Galactic Standard, Star Trek Stardate, Star Wars Galactic Calendar, Warhammer 40,000 - Imperial Date (Old Style)
+- **fantasy**: D&D Harptos Calendar, Discworld Calendar, Rivendell Calendar (LOTR), Shire Calendar (LOTR), Tamriel Calendar (Elder Scrolls)
+- **gaming**: Trackmania Events, World of Warcraft Calendar
+
+The Solar System card speaks English and German; other languages see English.
 
 ---
 
 ## 🚀 Performance Optimization
 
-| Category | Update Interval | Calendars |
-|----------|-----------------|-----------|
+Each sensor updates only as often as its value can change. Attributes are not written to the recorder.
+
+| Update | Time systems |
+|---|---|
+| Every second | Decimal Time, EVE Online Time, German Rescue DTG, International Atomic Time (TAI), Julian Date, Mass Effect – Galactic Standard, NATO Date Time Group, Sidereal Time, Swatch Internet Time, Universal Time 1 (UT1), Unix Timestamp, World Timezones |
+| Every 5 s | Hexadecimal Time |
+| Every 10 s | Star Trek Stardate |
+| Every minute | Cosmic Speedometer, ESA Lunar Time, Lunar Coordinate Time (TCL), Mars Sol Time, Sexagesimal Cycle, Trackmania Events |
+| Every 5 min | Solar System Positions, Warhammer 40,000 - Imperial Date (Old Style) |
+| Hourly | Attic Calendar, Chinese Lunar Calendar, D&D Harptos Calendar, Darian Calendar (Mars), Discworld Calendar, Egyptian Calendar, Ge'ez (Ethiopian) Calendar, Hindu Calendar (Panchānga), Islamic (Hijri) Calendar, Japanese Era Calendar, Japanese Lunar Calendar, Maya Calendar, Minguo Calendar (Taiwan), Old English Calendar, Rivendell Calendar (LOTR), Roman Calendar, Shire Calendar (LOTR), Sri Lankan Buddhist Calendar, Star Wars Galactic Calendar, Stellar Distances, Tamriel Calendar (Elder Scrolls), Thai Buddhist Calendar, World of Warcraft Calendar |
+
+----------|-----------------|-----------|
 | Real-time | 1 second | Unix, Swatch, TAI |
 | Near real-time | 5-10 seconds | Hexadecimal, Stardate |
 | Time-based | 30-60 seconds | Mars Time, Julian Date, Lunar Time |
