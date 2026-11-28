@@ -101,3 +101,18 @@ jobs:
         # Entity-IDs, Einrichtungs-Assistent, Options-Dialog und ID-Migration.
         # Getrennt von tests/, dessen conftest homeassistant durch Stubs ersetzt.
         run: python -m pytest tests_ha -q -p no:cacheprovider
+
+  card:
+    name: Sonnensystem-Karte gegen NASA JPL
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Positionen der Karte gegen JPL Horizons prüfen
+        # tests_js/ vergleicht die Rechnung der Sonnensystem-Karte mit Positionen
+        # aus NASA JPL Horizons (tests_js/reference.json). Ohne Pakete, ohne Netz.
+        run: node tests_js/run.mjs

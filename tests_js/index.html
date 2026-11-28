@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- Browser runner for the card's maths tests. Serve the repository root over
+     HTTP (python -m http.server) and open /tests_js/index.html. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Solar System card — maths tests</title>
+  <style>body { font: 14px/1.5 monospace; margin: 16px; } .fail { color: #b00020; } .ok { color: #1b5e20; }</style>
+</head>
+<body>
+  <h1 id="verdict">running…</h1>
+  <pre id="failures" class="fail"></pre>
+  <pre id="report"></pre>
+  <script type="module">
+    import { run } from "./ephemeris.test.js";
+    const verdict = document.getElementById("verdict");
+    try {
+      const reference = await (await fetch("./reference.json")).json();
+      const { failures, report } = run(reference);
+      verdict.textContent = failures.length ? `${failures.length} FAILED` : "all checks passed";
+      verdict.className = failures.length ? "fail" : "ok";
+      document.getElementById("failures").textContent = failures.join("\n");
+      document.getElementById("report").textContent = report.join("\n");
+    } catch (err) {
+      verdict.textContent = "ERROR";
+      verdict.className = "fail";
+      document.getElementById("failures").textContent = String(err && err.stack || err);
+    }
+  </script>
+</body>
+</html>

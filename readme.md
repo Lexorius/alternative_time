@@ -124,6 +124,46 @@ Real-time distances to notable stars and pulsars with measurement accuracy.
 
   The `?v=...` suffix is required — without it Home Assistant's aggressive `/local/` caching will keep showing the old image. Use `solar_system_map.png` instead if you prefer the raster version. After the `www/` folder is created for the first time, Home Assistant must be restarted once before `/local/` URLs become available.
 
+#### **Solar System card** (rotate, zoom, any date)
+
+A dashboard card that ships with the integration — no second HACS entry, no resource to add by hand. Once the integration is set up (and the browser reloaded), add it like any other card:
+
+```yaml
+type: custom:alternative-time-solar-system-card
+```
+
+- **Rotate and zoom**: click or tap the picture first, then drag to turn and tilt, use the mouse wheel or two fingers to zoom, and double-click an object to centre on it. Until you click, the wheel and swipes scroll the dashboard as usual. The zoom buttons always work.
+- **Any date from 3000 BC to 3000 AD**: type a day, month and year (for example 1 January 1125), or run the time-lapse. Dates before 15 October 1582 are read as Julian calendar dates; year 0 is 1 BC.
+- **Objects you can switch on and off**: the eight planets, nine dwarf planets and candidates (Ceres, Pluto, Haumea, Makemake, Eris, Gonggong, Quaoar, Sedna, Orcus), thirteen asteroids (Vesta, Pallas, Juno, Hygiea, Psyche, Eros, Ida, Gaspra, Chiron, Itokawa, Bennu, Ryugu, Apophis) and twenty-one moons.
+- **Moon systems**: double-click a planet (or pick it under *View*) to see its moons to scale — Earth, Mars, Jupiter, Saturn with its rings, Uranus, Neptune and Pluto.
+- **No recorder traffic**: everything is computed in the browser. The card creates no entity and writes no state.
+
+Optional settings:
+
+```yaml
+type: custom:alternative-time-solar-system-card
+title: Solar system
+height: 420            # pixels
+date: "1125-01-01"     # start on this date instead of today
+view: jupiter          # start in a moon system (earth, mars, jupiter, saturn, uranus, neptune, pluto)
+scale: "true"          # distances to scale instead of compressed
+show: [planets, dwarfs, vesta, moons]   # groups (planets, dwarfs, asteroids, moons) or single objects
+```
+
+**Where the numbers come from, and how good they are**
+
+| Objects | Source | Checked for | Largest error |
+|---|---|---|---|
+| Planets | NASA JPL, [Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html) (E. M. Standish, J. G. Williams), table 2a/2b, used unchanged | 3000 BC – 3000 AD | 0.33° (inner planets 0.04°) |
+| Earth's Moon | J. Meeus, *Astronomical Algorithms*, ch. 47 (leading terms of ELP-2000/82) | 2000 BC – 2100 AD | 0.06° |
+| Pluto | Orbit fitted to [NASA JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | 0 – 3000 AD | 0.2° |
+| Other dwarf planets, asteroids | Orbits fitted to NASA JPL Horizons | 1600 – 2200 for most; Chiron 1900 – 2100; Itokawa and Ryugu 1950 – 2050; Bennu and Apophis 2000 – 2029 | under 1° for most; Hygiea 2.6°, Bennu 5.6° |
+| Other moons | Circular orbits fitted to NASA JPL Horizons | 1900 – 2100 | under 2° for most; Titan, Iapetus, Mimas, Miranda 3–5°; Triton's orbit plane up to 19° |
+
+"Checked" means compared with positions from JPL Horizons; `tests_js/` repeats that comparison in CI. Outside its checked years an object is drawn hollow with a dashed orbit: the position is then an extrapolation, not a verified value (Horizons has no asteroid positions before 1600). The card shows the same sources under *Orbit data: NASA/JPL — sources and accuracy*, and each object's accuracy when you click it. Sizes are not to scale. The orbit data is regenerated with `python scripts/build_solar_system_data.py`.
+
+The card speaks English and German; other languages fall back to English.
+
 ### 🚀 Science Fiction
 
 #### **Stardate (Star Trek TNG)**
@@ -369,7 +409,9 @@ python -m pytest tests_ha -q
 
 Run the two directories in separate pytest calls — `tests/` replaces `homeassistant` with stubs.
 
-CI runs both suites in `python-checks.yml`; `release.yml` only builds a release when hassfest, HACS validation and the Python checks are green on the tagged commit.
+`tests_js/` checks the maths of the Solar System card against positions from NASA JPL Horizons (`tests_js/reference.json`): `node tests_js/run.mjs` (Node 22 or newer, no packages), or serve the repository root over HTTP and open `tests_js/index.html` in a browser. `tests_js/demo.html` shows the card outside Home Assistant.
+
+CI runs all three suites in `python-checks.yml`; `release.yml` only builds a release when hassfest, HACS validation and the Python checks are green on the tagged commit.
 
 Shared maths lives in `astro.py` (Julian Dates, real new and full moons, Sun and Moon longitude, the lunisolar calendar, Mars Sol Date and season); calendars import it instead of carrying their own copies.
 
@@ -400,6 +442,10 @@ Shared maths lives in `astro.py` (Julian Dates, real new and full moons, Sun and
 ---
 
 ## 📈 Version History
+
+### v2.8.0-beta.2 (pre-release)
+- 🪐 **Solar System card**: a dashboard card that ships with the integration. Rotate and zoom, pick any date from 3000 BC to 3000 AD, switch planets, dwarf planets, asteroids and moons on and off, open a planet's moon system. Computed in the browser — no entity, nothing in the recorder.
+- 📚 Orbit data from NASA JPL (planets: *Approximate Positions of the Planets*; small bodies and moons fitted to JPL Horizons); the card names its sources and each object's accuracy. `tests_js/` checks the maths against 478 JPL positions in CI.
 
 ### v2.7.0 (Current)
 - 🐛 **Wrong values fixed in a dozen calendars**: Swatch (one hour off all summer), Julian Date (half a day low), Mars Sol Date and season, Darian (year 85 instead of 221), Islamic weekday, Thai zodiac, lunar illumination, Solar System visibility and retrograde, and real moon maths for Hindu Panchang, the Japanese lunar calendar, Thai holy days and the sexagenary year.
@@ -565,7 +611,7 @@ Four GitHub workflows guard the repository — three validation workflows that r
 
 #### `.github/workflows/python-checks.yml` — push & pull-request to `main`/`master`
 
-Two jobs. **Python checks** (Python 3.12, no Home Assistant installed):
+Three jobs. **Python checks** (Python 3.12, no Home Assistant installed):
 
 | Step | Purpose |
 |---|---|
@@ -578,6 +624,8 @@ Two jobs. **Python checks** (Python 3.12, no Home Assistant installed):
 | **Version-Konsistenz** | If `CHANGELOG.md` exists, `manifest.json`'s version must appear as a `## [version]` heading; missing `CHANGELOG.md` only emits a warning, a missing version entry is a hard error |
 
 **Tests gegen Home Assistant** (Python 3.13): installs `pytest-homeassistant-custom-component` and runs `python -m pytest tests_ha` — the integration inside a real Home Assistant core.
+
+**Sonnensystem-Karte gegen NASA JPL** (Node 22): runs `node tests_js/run.mjs` — the card's positions against JPL Horizons.
 
 #### `.github/workflows/release.yml` — push of a `v*` tag (or manual `workflow_dispatch`)
 

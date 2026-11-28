@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- The Solar System card outside Home Assistant, for development.
+     Serve the repository root over HTTP and open /tests_js/demo.html
+     Options: ?lang=en  ?theme=dark|blue  ?width=390  ?date=1125-01-01  ?view=jupiter  ?title=... -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solar System card — demo</title>
+  <style>
+    :root {
+      --primary-text-color: #212121; --secondary-text-color: #727272; --divider-color: #e0e0e0;
+      --card-background-color: #ffffff; --primary-color: #03a9f4; --error-color: #db4437;
+      font-family: Roboto, "Segoe UI", sans-serif;
+    }
+    :root.dark {
+      --primary-text-color: #e1e1e1; --secondary-text-color: #9b9b9b; --divider-color: #3a3a3a;
+      --card-background-color: #1c1c1c; --primary-color: #03a9f4;
+    }
+    /* A theme that hides every divider and has no muted text colour (seen in the wild). */
+    :root.blue {
+      --primary-text-color: #ffffff; --secondary-text-color: #ffffff; --divider-color: transparent;
+      --card-background-color: #012556; --primary-color: #e1915c;
+    }
+    body { margin: 16px; background: #f4f4f4; }
+    :root.dark body, :root.blue body { background: #111111; }
+    #host { max-width: 760px; background: var(--card-background-color); border-radius: 12px;
+            border: 1px solid var(--divider-color); overflow: hidden; }
+    :root.blue #host { border-radius: 34px; }
+    .filler { height: 900px; }
+  </style>
+</head>
+<body>
+  <div id="host"></div>
+  <div class="filler"></div>
+  <script type="module">
+    import "../custom_components/alternative_time/frontend/solar-system-card.js";
+    const params = new URLSearchParams(location.search);
+    if (params.get("theme")) document.documentElement.classList.add(params.get("theme"));
+    if (params.get("width")) document.getElementById("host").style.maxWidth = `${Number(params.get("width"))}px`;
+    const card = document.createElement("alternative-time-solar-system-card");
+    const config = {};
+    for (const key of ["title", "date", "view", "scale", "height"]) if (params.get(key)) config[key] = params.get(key);
+    if (params.get("show")) config.show = params.get("show").split(",");
+    card.setConfig(config);
+    card.hass = { locale: { language: params.get("lang") || "de" } };
+    document.getElementById("host").append(card);
+    window.card = card;
+  </script>
+</body>
+</html>
