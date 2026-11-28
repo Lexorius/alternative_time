@@ -17,7 +17,7 @@ from homeassistant.helpers import entity_registry as er  # noqa: E402
 from homeassistant.setup import async_setup_component  # noqa: E402
 from pytest_homeassistant_custom_component.common import MockConfigEntry  # noqa: E402
 
-from custom_components.alternative_time import config_flow  # noqa: E402
+from custom_components.alternative_time import CARD_FILE, FRONTEND_URL, config_flow  # noqa: E402
 from custom_components.alternative_time import sensor as at_sensor  # noqa: E402
 
 DOMAIN = "alternative_time"
@@ -253,3 +253,40 @@ async def test_migration_steps_aside_when_the_id_is_taken(hass):
     assert _entity_ids(hass, new) == {PREFIX + "unix"}
     await _unload(hass, new)
     await _unload(hass, old)
+
+
+# --------------------------------------------------------------------------
+# Solar System dashboard card
+# --------------------------------------------------------------------------
+async def test_card_is_registered_once_and_served(hass, hass_client):
+    """With web server and frontend present, every dashboard loads the card."""
+    from homeassistant.components import frontend
+
+    assert await async_setup_component(hass, "http", {})
+    # The real frontend needs the separately packaged web app. Its list of
+    # extra modules is the only part the integration talks to.
+    hass.data[frontend.DATA_EXTRA_MODULE_URL] = frontend.UrlManager(lambda *_: None, [])
+    hass.config.components.add("frontend")
+
+    first = await _setup(hass, "Karte", ["unix"])
+    second = await _setup(hass, "Karte 2", ["mars"])
+    urls = [url for url in hass.data[frontend.DATA_EXTRA_MODULE_URL].urls if url.startswith(FRONTEND_URL)]
+    assert len(urls) == 1, urls
+    assert urls[0].startswith(f"{FRONTEND_URL}/{CARD_FILE}?v=") and not urls[0].endswith("None")
+
+    client = await hass_client()
+    for name in (CARD_FILE, "bodies.js", "bodies-data.js", "ephemeris.js"):
+        response = await client.get(f"{FRONTEND_URL}/{name}")
+        assert response.status == 200, name
+        assert "javascript" in response.headers["Content-Type"], name
+    assert "customElements.define" in await (await client.get(urls[0])).text()
+    await _unload(hass, second)
+    await _unload(hass, first)
+
+
+async def test_card_is_skipped_without_frontend(hass):
+    """No web server, no frontend: the sensors still come up."""
+    entry = await _setup(hass, "Ohne", ["unix"])
+    assert "alternative_time_card_registered" not in hass.data
+    assert _entity_ids(hass, entry) == {PREFIX + "unix"}
+    await _unload(hass, entry)
